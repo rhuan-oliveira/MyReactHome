@@ -1,37 +1,30 @@
-const { Sensors } = require('../models');
+let sensors = [];
+let nextId = 1;
 
 module.exports = {
   async store(req, res) {
-    const store = await Sensors.create(req.body);
-    res.json(store);
+    const newSensor = { ...req.body, id: nextId++ };
+    sensors.push(newSensor);
+    res.json(newSensor);
   },
 
   async index(req, res) {
-    const index = await Sensors.findAll();
-    res.json(index);
+    res.json(sensors);
   },
 
   async update(req, res) {
-    const update = await Sensors.update(
-      {
-        state: req.body.state,
-        value: req.body.value
-      },
-      {
-        where: {id: req.body.id}
-      }
-    )
-    res.json(update);
-    const connection  = require('./UpdateAll').connection();
-    const sensorsData = await Sensors.findAll();
-    connection.sendEvent("sensorUpdate", sensorsData);
+    const { id, state, value } = req.body;
+    sensors = sensors.map(sensor =>
+      sensor.id === parseInt(id) ? { ...sensor, state, value } : sensor
+    );
+    const connection = require('./UpdateAll').connection();
+    connection.sendEvent("sensorUpdate", sensors);
+    res.json({ ok: true });
   },
 
   async indexone(req, res) {
     const { id } = req.query;
-
-    const indexone = await Sensors.findByPk(id);
-
-    return res.json(indexone);
+    const sensor = sensors.find(sensor => sensor.id === parseInt(id));
+    res.json(sensor);
   }
 };

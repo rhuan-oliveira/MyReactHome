@@ -5,6 +5,8 @@ const SensorsController = require('./controllers/SensorsController');
 
 const routes = express.Router();
 
+console.log('Loading routes...');
+
 routes.post('/sensor', SensorsController.store);
 routes.get('/sensor', SensorsController.index);
 routes.get('/sensor/my', SensorsController.indexone);
